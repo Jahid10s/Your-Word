@@ -1,0 +1,6 @@
+{
+  "name": "Your Word",
+  "description": "Your Word — 8-Tab AI Browser Workspace with an Electron desktop shell and Cloudflare Worker agent.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

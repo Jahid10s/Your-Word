@@ -1,0 +1,146 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceTab(data, userId) {
+      return data.keys().hasAll(['ownerId', 'slot', 'url', 'title', 'homeUrl', 'aiAccessEnabled', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'slot', 'url', 'title', 'homeUrl', 'aiAccessEnabled', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.slot is int
+        && data.slot >= 1
+        && data.slot <= 8
+        && data.url is string
+        && data.url.size() <= 2048
+        && data.title is string
+        && data.title.size() <= 256
+        && data.homeUrl is string
+        && data.homeUrl.size() <= 2048
+        && data.aiAccessEnabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDomainGrant(data, userId) {
+      return data.keys().hasAll(['ownerId', 'domain', 'level', 'scope', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'domain', 'level', 'scope', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.domain is string
+        && data.domain.size() >= 1
+        && data.domain.size() <= 253
+        && data.level in ['none', 'read', 'interact', 'full']
+        && data.scope in ['session', 'persistent']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'photoURL', 'updatedAt']);
+      allow delete: if false;
+
+      match /tabs/{tabId} {
+        allow get: if isValidId(userId) && isValidId(tabId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(tabId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidWorkspaceTab(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(tabId)
+          && isOwner(userId)
+          && isValidWorkspaceTab(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().slot == existing().slot
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['url', 'title', 'homeUrl', 'aiAccessEnabled', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(tabId) && isOwner(userId);
+      }
+
+      match /grants/{grantId} {
+        allow get: if isValidId(userId) && isValidId(grantId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(grantId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidDomainGrant(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(grantId)
+          && isOwner(userId)
+          && isValidDomainGrant(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().domain == existing().domain
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['level', 'scope', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(grantId) && isOwner(userId);
+      }
+    }
+  }
+}

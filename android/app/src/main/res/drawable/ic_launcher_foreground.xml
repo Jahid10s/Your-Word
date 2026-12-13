@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Stylised 'W' monoline emblem for Your Word centered inside the 66dp safe zone -->
+    <path
+        android:pathData="M29,37 L38.5,71 L47.5,47 L54,61 L60.5,47 L69.5,71 L79,37"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6.5">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="79"
+                android:endY="71"
+                android:startX="29"
+                android:startY="37"
+                android:type="linear">
+                <item android:color="#E9D5FF" android:offset="0.0" />
+                <item android:color="#A78BFA" android:offset="0.5" />
+                <item android:color="#38BDF8" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

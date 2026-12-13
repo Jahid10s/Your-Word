@@ -1,0 +1,26 @@
+name = "octobrowse-agent"
+main = "src/index.ts"
+compatibility_date = "2025-02-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+LLM_PROVIDER = "openai-compatible"
+LLM_ENDPOINT = "https://api.openai.com/v1/chat/completions"
+LLM_MODEL = "gpt-4o-mini"
+ALLOWED_ORIGINS = "app://octobrowse,http://localhost:3000,http://localhost:5173,https://*.run.app"
+MAX_STEPS = "12"
+MAX_TOKENS = "2048"
+MAX_PAGE_TEXT_CHARS = "8000"
+
+[durable_objects]
+bindings = [
+  { name = "AGENT_SESSIONS", class_name = "AgentSession" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AgentSession"]
+
+# Optional Workers AI binding (uncomment when using LLM_PROVIDER = "workers-ai"):
+# [ai]
+# binding = "AI"

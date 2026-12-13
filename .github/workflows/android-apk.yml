@@ -1,0 +1,73 @@
+name: Build Your Word Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android/**"
+      - "src/**"
+      - "index.html"
+      - "package.json"
+      - ".github/workflows/android-apk.yml"
+
+jobs:
+  build-apk:
+    name: Build Debug & Release APKs (com.NenoVex.yourword)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Bundle web workspace into Android assets
+        run: |
+          npm ci
+          npm run android:sync
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Set up Android SDK (API 36)
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-36 build-tools;36.0.0 platform-tools"
+
+      - name: Set up Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build Debug & Release APKs
+        working-directory: android
+        env:
+          YOURWORD_KEYSTORE_PATH: ${{ secrets.YOURWORD_KEYSTORE_PATH }}
+          YOURWORD_KEYSTORE_PASSWORD: ${{ secrets.YOURWORD_KEYSTORE_PASSWORD }}
+          YOURWORD_KEY_ALIAS: ${{ secrets.YOURWORD_KEY_ALIAS }}
+          YOURWORD_KEY_PASSWORD: ${{ secrets.YOURWORD_KEY_PASSWORD }}
+        run: |
+          if [ -n "${{ secrets.YOURWORD_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.YOURWORD_KEYSTORE_BASE64 }}" | base64 -d > release-keystore.jks
+            export YOURWORD_KEYSTORE_PATH="release-keystore.jks"
+          fi
+          gradle assembleDebug assembleRelease --no-daemon
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: YourWord-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: YourWord-release-apk
+          path: android/app/build/outputs/apk/release/*.apk

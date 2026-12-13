@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local wrangler dev (never commit real secrets)
+LLM_API_KEY=
+PAIRING_SECRET=
+JWT_SIGNING_KEY=

@@ -1,0 +1,253 @@
+PROJECT: Turn My Existing Mobile Browser Into an Autonomous, Task-Executing Browser Agent
+
+You are modifying my EXISTING mobile browser application. Upgrade the current app; do not replace it with a new demo or redesign it.
+
+CORE GOAL
+Build a built-in browser agent that can accept a goal in natural language, plan the steps, use its own available AI knowledge to decide what to do, operate the browser, verify each action, and continue until the task is completed or it reaches a genuine blocker.
+
+Example task:
+"Create a detailed video-generation prompt about a futuristic city using ChatGPT, then open Google Flow, paste the prompt, and submit it. Repeat this process three times with different creative concepts."
+
+The agent should be able to:
+1. Understand the user's goal.
+2. Break it into ordered steps.
+3. Show the plan and important actions.
+4. Execute browser actions through the app's real browser-control layer.
+5. Observe the result after each action.
+6. Recover from ordinary errors where possible.
+7. Continue through multiple steps and repetitions.
+8. Verify completion and report what was actually done.
+
+IMPORTANT: Do not claim that a task is complete merely because a click or text entry was attempted. Verify the resulting page state or visible outcome.
+
+PRIORITY 1: FIX WEBSITE AND TAB LOADING
+The current browser has a serious problem: tabs are not loading websites correctly. Diagnose and fix this before building the agent.
+
+Inspect the actual project and identify its browser technology and platform. Check:
+- WebView/browser engine setup and configuration.
+- Internet/network permissions.
+- URL parsing and navigation.
+- HTTP and HTTPS support.
+- JavaScript execution settings.
+- Redirect and navigation handling.
+- SSL/TLS errors and certificate handling.
+- Tab creation, lifecycle, and state preservation.
+- Page loading events, timeouts, and error handling.
+- Search query handling.
+- Back, forward, reload, and stop controls.
+
+Requirements:
+- Normal HTTPS websites must load inside the browser.
+- Search queries must work.
+- Links and redirects must navigate correctly.
+- Each tab must load independently.
+- Switching tabs must preserve page state where supported.
+- Back, forward, reload, and stop must work.
+- Show real loading indicators and useful error messages.
+- Do not suppress errors or report false success.
+
+Find and fix the root cause. Do not proceed by hiding the symptoms.
+
+PRIORITY 2: KEEP THE EXISTING APP AND DESIGN
+Preserve:
+- Existing project structure and working code.
+- Current dark theme and purple/neon visual identity.
+- Existing eight-tab browser interface and tab previews.
+- Address/search bar.
+- Bottom browser navigation.
+- Existing menus, settings, and features.
+- Existing AI command/chat bar design.
+
+Do not remove, rename, or unnecessarily restructure features. Make only changes needed to fix, integrate, and improve the existing app. Keep it mobile-first, responsive, and touch-friendly.
+
+PRIORITY 3: BUILT-IN AGENT INTELLIGENCE
+The agent must use its own available intelligence to understand tasks, plan steps, and decide which browser actions to perform.
+
+Do not require my Cloudflare Worker for browser control.
+
+Do not integrate external AI APIs, API keys, MCP servers, or paid AI services unless I explicitly approve a later change. Prefer an on-device/local model if the app's platform supports one. If a local model is not technically available, build a reliable local command/planning engine for supported tasks and clearly explain the limitation. Never pretend a rule-based command engine is a full generative AI model.
+
+The agent should support:
+- Natural-language task requests.
+- Task planning and step sequencing.
+- Multi-step execution.
+- Repeated workflows.
+- Context about the current tab and open tabs.
+- Progress updates.
+- Error detection and recovery.
+- Completion summaries.
+- Pause, resume, and cancel controls.
+
+AGENT EXECUTION LOOP
+Implement this real execution cycle:
+
+1. RECEIVE: Read the user's task.
+2. UNDERSTAND: Identify the goal, constraints, number of repetitions, and expected result.
+3. PLAN: Create a sequence of browser actions.
+4. REVIEW: Show the plan, especially actions that submit, publish, delete, or send information.
+5. EXECUTE: Perform permitted actions using the app's browser-control API.
+6. OBSERVE: Inspect the resulting page state after each meaningful action.
+7. VERIFY: Confirm that the intended result actually occurred.
+8. RECOVER: If a normal error occurs, try a safe alternative or retry with a limit.
+9. CONTINUE: Move to the next step or repetition.
+10. REPORT: Summarize completed steps, failed steps, and anything requiring the user.
+
+The agent must not enter an endless loop. Set reasonable retry limits, detect repeated failures, and stop when progress is impossible.
+
+PRIORITY 4: REAL BROWSER CONTROL
+Create an internal, permission-aware Browser Control API. The agent should use real app/browser functions, not fake simulated controls.
+
+Support these actions where the platform allows:
+- Open, close, switch, duplicate, and reload tabs.
+- Find tabs by title or URL.
+- Navigate to a URL.
+- Search using the configured search engine.
+- Back, forward, stop loading, and refresh.
+- Read the current page title and URL.
+- Inspect visible and accessible page content.
+- Click visible buttons and links.
+- Tap page elements.
+- Type into ordinary text fields.
+- Select text and scroll.
+- Fill ordinary forms when authorized.
+- Copy a page URL.
+- Manage bookmarks.
+- Open a new tab and switch between tabs.
+
+Use accessibility information, DOM semantics, and visible page state where available. Prefer stable selectors and accessible labels over brittle screen coordinates. If only coordinate-based interaction is supported, check the screen layout before acting and verify the result afterward.
+
+Respect browser and website security boundaries. Do not bypass authentication, CAPTCHA, paywalls, access controls, or security warnings. Do not attempt to extract passwords, session cookies, payment details, private messages, or other sensitive account data.
+
+PRIORITY 5: MULTI-WEBSITE WORKFLOWS
+The agent must be able to work across websites using the browser UI, when the user has opened or signed into those sites.
+
+Example workflow:
+User: "Create three different prompts for a cinematic fantasy video. Use ChatGPT to draft each prompt, then paste each one into Google Flow."
+
+Expected behavior:
+1. Understand that three separate prompts are required.
+2. Plan three distinct concepts.
+3. Open or switch to ChatGPT in a browser tab.
+4. Enter a request to draft the first prompt.
+5. Wait for the response and verify that usable text appeared.
+6. Select and copy the generated prompt, or use an approved in-app text-transfer mechanism.
+7. Open or switch to Google Flow.
+8. Locate the appropriate prompt field.
+9. Paste the prompt.
+10. Stop for user confirmation before submitting/generating if the action consumes credits, starts a costly generation, publishes content, or has another meaningful external consequence.
+11. Verify the action's result.
+12. Repeat for the remaining concepts.
+13. Report which repetitions succeeded and which did not.
+
+This example describes browser-UI automation, not direct API integration with ChatGPT or Google Flow. Do not claim that a website is connected unless the browser actually loaded it and the interaction was verified.
+
+If the user is not signed in, a page requires consent, a site blocks automation, or a required control cannot be identified, pause and ask the user to handle that step. Never ask the user to share passwords or one-time codes in the chat.
+
+PRIORITY 6: TASK DASHBOARD AND CHAT BAR
+Keep the existing AI command bar, but make it a real agent task input.
+
+Add a compact task-progress interface that fits the existing visual design:
+- Task name and current status.
+- Ordered step list.
+- Current action.
+- Progress indicator.
+- Pause button.
+- Resume button.
+- Cancel button.
+- Error details when a step fails.
+- Final completion report.
+
+Suggested statuses:
+- Planning
+- Waiting for approval
+- Running
+- Verifying
+- Paused
+- Completed
+- Needs attention
+- Failed
+- Cancelled
+
+The user must be able to send another instruction, but do not let unrelated new tasks silently interrupt a running task. Ask whether to queue, pause, or cancel the current task.
+
+PRIORITY 7: USER APPROVAL AND SAFETY
+The agent may autonomously perform ordinary, reversible browser actions such as opening tabs, navigating, searching, scrolling, and switching tabs.
+
+Ask for explicit confirmation before:
+- Submitting a form that sends information to another person or service.
+- Publishing, posting, sending, or sharing content.
+- Starting a generation or operation that consumes credits or money.
+- Deleting user data or closing all tabs.
+- Making purchases, payments, bookings, or account changes.
+- Uploading files or sharing private information.
+- Any action with an unclear or significant external consequence.
+
+Never bypass login, CAPTCHA, site restrictions, or browser permission prompts. Never run hidden actions or misrepresent what happened. Provide a visible activity log so the user can see what the agent did.
+
+PRIORITY 8: MOBILE PERFORMANCE
+Optimize for mobile devices:
+- Touch-friendly controls.
+- Keyboard-aware chat bar.
+- Smooth tab switching.
+- Responsive layouts.
+- No overlapping UI.
+- Stable page rendering.
+- Efficient memory usage with multiple tabs.
+- Clear loading and error states.
+- Accessible labels and readable text.
+
+PRIORITY 9: TEST THE ACTUAL APP
+Do not only generate code. Run the project and test the real behavior using the available development environment.
+
+Browser tests:
+- Load a normal HTTPS website.
+- Load Google and YouTube.
+- Search for a phrase.
+- Follow a link.
+- Open eight tabs.
+- Switch tabs and preserve state.
+- Reload, go back, go forward, and close one tab.
+
+Agent tests:
+- "Open YouTube."
+- "Open a new tab and visit Google."
+- "Switch to GitHub."
+- "Close the YouTube tab."
+- "Search for Cloudflare Workers."
+- "Create two different text prompts and place them into a prompt field, stopping for approval before submission."
+
+For every test, verify the actual result. Record failures honestly. Check logs, JavaScript errors, failed network requests, and browser console output where available.
+
+DEVELOPMENT RULES
+- Inspect the existing codebase before making changes.
+- Identify the platform and browser technology first.
+- Fix website loading before implementing agent automation.
+- Preserve existing working functionality.
+- Avoid unnecessary dependencies.
+- Do not replace the app with a prototype.
+- Do not create fake controls or fake AI responses.
+- Do not hardcode successful test results.
+- Do not claim full control if the platform only supports partial control.
+- Implement in small stages and test each stage.
+- If a requirement is blocked by the platform, explain why and provide the closest real implementation.
+
+FINAL REPORT
+When finished, report:
+1. The root cause of the website/tab loading problem.
+2. The files changed.
+3. How the built-in agent intelligence works.
+4. Which browser actions it can actually execute.
+5. Which multi-step workflows were tested.
+6. Which actions require user approval.
+7. Platform limitations.
+8. Remaining bugs or incomplete work.
+
+FINAL PRIORITY ORDER
+1. Fix website and tab loading.
+2. Preserve the existing app and its design.
+3. Build the built-in task-executing agent.
+4. Connect the agent to real browser controls.
+5. Support multi-step, repeated, cross-website workflows.
+6. Test everything and report honestly.
+
+Do not stop after writing a plan. Inspect the project, implement the changes, run the app, and verify the results within the capabilities of the available environment.
